@@ -1,0 +1,238 @@
+openapi: 3.0.0
+components:
+  schemas:
+    # ───────────────────────────── Patients ─────────────────────────────
+    PatientCreateHealthCareProSchema:
+      type: object
+      required: [birth_date, email, first_name, last_name]
+      properties:
+        active:
+          type: boolean
+          default: true
+        address:
+          type: object
+          properties:
+            city: { type: string }
+            country: { type: string }
+            postal_code: { type: string }
+            street: { type: string }
+        birth_date:
+          type: string
+          description: DD.MM.YYYY
+          pattern: '^\\d{2}\\.\\d{2}\\.\\d{4}$'
+          example: '08.11.1978'
+        email:
+          type: string
+          format: email
+        emergency_contact:
+          nullable: true
+          type: object
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            relationship: { type: string }
+        first_name: { type: string }
+        gender:
+          type: string
+          enum: [male, female, other, unknown]
+        last_name: { type: string }
+        middle_name: { type: string }
+        patient_number: { type: string }
+        phone: { type: string }
+
+    PatientCreateSchedulerSchema:
+      type: object
+      required: [birth_date, first_name, last_name, phone]
+      properties:
+        address: { type: string }
+        birth_date:
+          type: string
+          description: DD-MM-YYYY or DD/MM/YYYY
+          pattern: '^\\d{2}[-/]\\d{2}[-/]\\d{4}$'
+          example: '15/03/1985'
+        email:
+          type: string
+          format: email
+        first_name: { type: string }
+        last_name: { type: string }
+        phone: { type: string }
+
+    Patient:
+      type: object
+      description: Canonical patient returned by the API
+      properties:
+        id: { type: string, example: 'pat_123' }
+        first_name: { type: string }
+        last_name: { type: string }
+        birth_date: { type: string }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, nullable: true }
+        address:
+          type: object
+          nullable: true
+          properties:
+            city: { type: string }
+            country: { type: string }
+            postal_code: { type: string }
+            street: { type: string }
+        completeAddress: { type: string, nullable: true }
+        middle_name: { type: string, nullable: true }
+        emergency_contact:
+          type: object
+          nullable: true
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            relationship: { type: string }
+        gender:
+          type: string
+          nullable: true
+          enum: [male, female, other, unknown]
+        patient_number: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    # ───────────────────────────── Appointments ─────────────────────────────
+
+    AppointmentPriority:
+      type: string
+      enum: [low, normal, high, urgent]
+
+    AppointmentStatus:
+      type: string
+      enum: [booked, confirmed, completed, cancelled]
+
+    AppointmentStatusScheduler:
+      type: string
+      enum: [scheduled, confirmed, completed, cancelled]
+
+    AppointmentType:
+      type: string
+      enum: [routine, followup, emergency, specialist]
+
+    AppointmentTypeScheduler:
+      type: string
+      enum: [consultation, specialist, emergency, followup]
+
+    AppointmentCreateHealthCareProSchema:
+      type: object
+      required:
+        - description
+        - doctor_id
+        - end_time
+        - patient_id
+        - start_time
+      properties:
+        appointment_type:
+          $ref: '#/components/schemas/AppointmentType'
+          default: routine
+        description:
+          type: string
+          example: Consultation de suivi médical général
+        doctor_id:
+          type: string
+          example: dr-garcia
+        doctor_name:
+          type: string
+          example: Dr. Elena Garcia
+        duration_minutes:
+          type: integer
+          default: 30
+        end_time:
+          type: string
+          description: "Use 'DD MMM YYYY, HH:MM' (e.g., '22 Mar 2024, 10:30') or RFC 2822 with GMT"
+          example: '22 Mar 2024, 10:30'
+        notes:
+          type: string
+        patient_id:
+          type: string
+          example: hcp-patient-001
+        priority:
+          $ref: '#/components/schemas/AppointmentPriority'
+          default: normal
+        reason:
+          type: string
+        service_category:
+          type: string
+          default: General Practice
+        service_type:
+          type: string
+          default: Consultation
+        start_time:
+          type: string
+          description: "Use 'DD MMM YYYY, HH:MM' (e.g., '22 Mar 2024, 10:00') or RFC 2822 with GMT"
+          example: '22 Mar 2024, 10:00'
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+          default: booked
+
+    AppointmentCreateSchedulerSchema:
+      type: object
+      required:
+        - appointment_date
+        - appointment_time
+        - doctor_name
+        - patient_id
+      properties:
+        appointment_date:
+          type: string
+          description: DD-MM-YYYY or DD/MM/YYYY
+          pattern: '^\d{2}[-/]\d{2}[-/]\d{4}$'
+          example: '20-03-2024'
+        appointment_time:
+          type: string
+          description: 'HH:MM (24h) or H:MM AM/PM'
+          oneOf:
+            - pattern: '^([01]?\d|2[0-3]):[0-5]\d$' # 24h
+            - pattern: '^(0?\d|1[0-2]):[0-5]\d\s?(AM|PM)$' # 12h
+          example: '2:30 PM'
+        doctor_name:
+          type: string
+          example: Dr. Elena Garcia
+        duration_minutes:
+          type: integer
+          default: 30
+        notes:
+          type: string
+        patient_id:
+          type: string
+          example: hcp-patient-001
+        status:
+          $ref: '#/components/schemas/AppointmentStatusScheduler'
+          default: scheduled
+        type:
+          $ref: '#/components/schemas/AppointmentTypeScheduler'
+          default: consultation
+
+    Appointment:
+      type: object
+      properties:
+        id: { type: string, example: 'apt_123' }
+        start_date: { type: string, nullable: true }
+        start_time: { type: string, nullable: true }
+        end_date: { type: string, nullable: true }
+        end_time: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        doctor_id: { type: string, nullable: true }
+        doctor_name: { type: string, nullable: true }
+        duration_minutes: { type: integer, nullable: true }
+        notes: { type: string, nullable: true }
+        patient_id: { type: string }
+        patient_name: { type: string, nullable: true }
+        reason: { type: string, nullable: true }
+        service_category: { type: string, nullable: true }
+        service_type: { type: string, nullable: true }
+        priority:
+          allOf:
+            - $ref: '#/components/schemas/AppointmentPriority'
+          nullable: true
+        status:
+          allOf:
+            - $ref: '#/components/schemas/AppointmentStatus'
+          nullable: true
+        type:
+          allOf:
+            - $ref: '#/components/schemas/AppointmentType'
+          nullable: true
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }

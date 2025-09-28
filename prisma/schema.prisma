@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentType {
+  consultation
+  emergency
+  followup
+  routine
+  specialist
+}
+
+enum AppointmentPriority {
+  high
+  low
+  normal
+  urgent
+}
+
+enum AppointmentStatus {
+  booked
+  cancelled
+  completed
+  confirmed
+  scheduled
+}
+
+enum PatientGender {
+  male
+  female
+  other
+  unknown
+}
+
+model Appointment {
+  id                        String                  @id @default(uuid())
+  start_date                String?
+  start_time                String?
+  end_date                  String?
+  end_time                  String?
+  description               String?
+  doctor_id                 String?
+  doctor_name               String?
+  duration_minutes          Int?
+  notes                     String?
+  patient_id                String
+  patient_name              String?
+  reason                    String?
+  service_category          String?
+  service_type              String?
+  priority                  AppointmentPriority?
+  status                    AppointmentStatus?
+  type                      AppointmentType?
+  created_at                DateTime                @default(now())
+  updated_at                DateTime                @default(now()) @updatedAt
+  patient                   Patient                 @relation(fields: [patient_id], references: [id])
+}
+
+model Patient {
+  id                        String                  @id @default(uuid())
+  first_name                String
+  last_name                 String
+  birth_date                String
+  email                     String?
+  phone                     String?
+  address                   Json?
+  completeAddress           String?
+  middle_name               String?
+  emergency_contact         Json?
+  gender                    PatientGender?
+  patient_number            String?
+  created_at                DateTime                @default(now())
+  updated_at                DateTime                @default(now()) @updatedAt
+  appointments              Appointment[]
+}
